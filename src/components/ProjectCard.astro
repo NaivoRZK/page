@@ -1,0 +1,29 @@
+---
+import type { Project } from '../types'
+
+export interface Props {
+  project: Project
+}
+
+const { project } = Astro.props
+---
+
+<article class="card card-compact bg-base-100 border border-base-200 shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-1">
+  <a href={`/projects/${project.slug}`} class="block">
+    <figure class="aspect-video bg-base-200 overflow-hidden">
+      <img src={project.image} alt={project.title} loading="lazy" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105" />
+    </figure>
+    <div class="card-body">
+      <h3 class="card-title text-lg">{project.title}</h3>
+      <p class="text-sm text-base-content/70">{project.description}</p>
+      <div class="card-actions flex-wrap gap-1 mt-2">
+        {project.tags.slice(0, 3).map((tag) => (
+          <span class="badge badge-ghost badge-sm text-primary">{tag}</span>
+        ))}
+        {project.tags.length > 3 && (
+          <span class="badge badge-ghost badge-sm text-base-content/50">+{project.tags.length - 3}</span>
+        )}
+      </div>
+    </div>
+  </a>
+</article>

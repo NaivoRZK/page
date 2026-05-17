@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import ArticleCard from '../../components/ArticleCard.astro'
+import { articles } from '../../lib/mock'
+---
+
+<BaseLayout title="Blog" description="Articles sur le développement web">
+  <section class="py-16">
+    <div class="max-w-6xl mx-auto px-4">
+      <h1 class="text-4xl font-extrabold mb-2">Blog</h1>
+      <p class="text-base-content/60 mb-10">Articles, tutoriels et réflexions sur le développement web</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {articles.map((article) => (
+          <ArticleCard article={article} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import ProjectCard from '../../components/ProjectCard.astro'
+import { projects } from '../../lib/mock'
+---
+
+<BaseLayout title="Projets" description="Mes projets de développement web">
+  <section class="py-16">
+    <div class="max-w-6xl mx-auto px-4">
+      <h1 class="text-4xl font-extrabold mb-2">Mes projets</h1>
+      <p class="text-base-content/60 mb-10">Des projets qui me ressemblent, du concept à la réalisation</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {projects.map((project) => (
+          <ProjectCard project={project} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

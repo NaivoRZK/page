@@ -1,0 +1,109 @@
+---
+import BaseLayout from './BaseLayout.astro'
+import type { BlogArticle } from '../types'
+
+export interface Props {
+  article: BlogArticle
+}
+
+const { article } = Astro.props
+
+interface ParsedNode {
+  type: 'h2' | 'p' | 'ol' | 'ul' | 'pre' | 'html-p'
+  content?: string
+  items?: string[]
+  html?: string
+}
+
+function renderMarkdown(content: string): ParsedNode[] {
+  const backtickTriple = '```'
+  return content.split('\n\n').map((paragraph) => {
+    if (paragraph.startsWith('## ')) {
+      return { type: 'h2', content: paragraph.replace('## ', '') }
+    }
+    if (/^\d+\.\s/.test(paragraph)) {
+      const items = paragraph.split('\n').map((item) => item.replace(/^\d+\.\s/, ''))
+      return { type: 'ol', items }
+    }
+    if (paragraph.startsWith('- ')) {
+      const items = paragraph.split('\n').map((item) => item.replace(/^- /, ''))
+      return { type: 'ul', items }
+    }
+    if (paragraph.includes(backtickTriple)) {
+      const lines = paragraph.split('\n')
+      const codeLines = lines.slice(1)
+      const code = codeLines.join('\n').replace(new RegExp(backtickTriple + '$'), '').trim()
+      return { type: 'pre', content: code }
+    }
+    const boldPattern = /\*\*(.*?)\*\*/g
+    const processed = paragraph.replace(boldPattern, '<strong>$1</strong>')
+    if (processed !== paragraph) {
+      return { type: 'html-p', html: processed }
+    }
+    return { type: 'p', content: paragraph }
+  })
+}
+
+const nodes = renderMarkdown(article.content)
+---
+
+<BaseLayout title={`${article.title} - Blog`} description={article.excerpt}>
+  <article class="max-w-3xl mx-auto px-4 py-12">
+    <a href="/blog" class="link link-hover text-sm text-base-content/60 mb-6 inline-block">&larr; Retour aux articles</a>
+
+    <header class="mb-8">
+      <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">{article.title}</h1>
+      <div class="flex flex-wrap items-center gap-4 text-sm text-base-content/60">
+        <time datetime={article.publishedAt}>
+          {new Date(article.publishedAt).toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' })}
+        </time>
+        <span>{article.readingTime} min de lecture</span>
+        <div class="flex flex-wrap gap-2">
+          {article.tags.map((tag) => (
+            <span class="badge badge-ghost text-primary">{tag}</span>
+          ))}
+        </div>
+      </div>
+    </header>
+
+    <figure class="aspect-video bg-base-200 rounded-box overflow-hidden mb-10">
+      <img src={article.image} alt={article.title} class="w-full h-full object-cover" />
+    </figure>
+
+    <div class="prose max-w-none">
+      <p class="text-lg italic text-base-content/60 mb-8">{article.excerpt}</p>
+      <div>
+        {
+          nodes.map((node) => {
+            switch (node.type) {
+              case 'h2':
+                return <h2 class="text-2xl font-bold mt-10 mb-4">{node.content}</h2>
+              case 'p':
+                return <p class="mb-4 leading-relaxed">{node.content}</p>
+              case 'html-p':
+                return <p class="mb-4 leading-relaxed" set:html={node.html!} />
+              case 'ol':
+                return (
+                  <ol class="list-decimal list-inside mb-4 space-y-1">
+                    {node.items!.map((item: string) => <li>{item}</li>)}
+                  </ol>
+                )
+              case 'ul':
+                return (
+                  <ul class="list-disc list-inside mb-4 space-y-1">
+                    {node.items!.map((item: string) => <li>{item}</li>)}
+                  </ul>
+                )
+              case 'pre':
+                return (
+                  <pre class="bg-neutral text-neutral-content p-5 rounded-box overflow-x-auto mb-6 text-sm leading-relaxed">
+                    <code>{node.content}</code>
+                  </pre>
+                )
+            }
+          })
+        }
+      </div>
+    </div>
+  </article>
+</BaseLayout>

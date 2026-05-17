@@ -1,0 +1,51 @@
+---
+import BaseLayout from './BaseLayout.astro'
+import type { Project } from '../types'
+
+export interface Props {
+  project: Project
+}
+
+const { project } = Astro.props
+---
+
+<BaseLayout title={`${project.title} - Projets`} description={project.description}>
+  <article class="max-w-4xl mx-auto px-4 py-12">
+    <a href="/projects" class="link link-hover text-sm text-base-content/60 mb-6 inline-block">&larr; Retour aux projets</a>
+
+    <header class="mb-8">
+      <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">{project.title}</h1>
+      <div class="flex flex-wrap items-center gap-4">
+        <time class="text-sm text-base-content/60">
+          {new Date(project.date).toLocaleDateString('fr-FR', { year: 'numeric', month: 'long' })}
+        </time>
+        <div class="flex flex-wrap gap-2">
+          {project.tags.map((tag) => (
+            <span class="badge badge-ghost text-primary">{tag}</span>
+          ))}
+        </div>
+      </div>
+    </header>
+
+    <figure class="aspect-video bg-base-200 rounded-box overflow-hidden mb-10">
+      <img src={project.image} alt={project.title} class="w-full h-full object-cover" />
+    </figure>
+
+    <div class="prose max-w-none mb-10">
+      <p class="text-lg leading-relaxed">{project.longDescription}</p>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      {project.liveUrl && (
+        <a href={project.liveUrl} class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+          Voir le projet &nearr;
+        </a>
+      )}
+      {project.repoUrl && (
+        <a href={project.repoUrl} class="btn btn-outline" target="_blank" rel="noopener noreferrer">
+          Code source &nearr;
+        </a>
+      )}
+    </div>
+  </article>
+</BaseLayout>

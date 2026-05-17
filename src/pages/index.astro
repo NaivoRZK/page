@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Hero from '../components/Hero.astro'
+import ProjectCard from '../components/ProjectCard.astro'
+import ArticleCard from '../components/ArticleCard.astro'
+import { projects, articles } from '../lib/mock'
+
+const featuredProjects = projects.filter((p) => p.featured)
+const latestArticles = articles.slice(0, 3)
+---
+
+<BaseLayout title="Portfolio - Développeur Full-Stack">
+  <Hero />
+
+  <section class="py-16">
+    <div class="max-w-6xl mx-auto px-4">
+      <h2 class="text-3xl font-bold mb-2">Projets à la une</h2>
+      <p class="text-base-content/60 mb-8">Une sélection de mes projets récents</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {featuredProjects.map((project) => (
+          <ProjectCard project={project} />
+        ))}
+      </div>
+      <div class="text-center mt-8">
+        <a href="/projects" class="btn btn-outline">Voir tous les projets &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-base-200 py-16">
+    <div class="max-w-6xl mx-auto px-4">
+      <h2 class="text-3xl font-bold mb-2">Derniers articles</h2>
+      <p class="text-base-content/60 mb-8">Mes réflexions sur le développement web</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {latestArticles.map((article) => (
+          <ArticleCard article={article} />
+        ))}
+      </div>
+      <div class="text-center mt-8">
+        <a href="/blog" class="btn btn-outline">Voir tous les articles &rarr;</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
